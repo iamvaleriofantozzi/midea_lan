@@ -5,12 +5,17 @@ from typing import Any, cast
 
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP,
+    ATTR_COLOR_TEMP_KELVIN,
     ATTR_EFFECT,
     ColorMode,
     LightEntity,
     LightEntityFeature,
 )
+
+try:
+    from homeassistant.components.light import ATTR_COLOR_TEMP
+except ImportError:
+    ATTR_COLOR_TEMP = "color_temp"
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE_ID, CONF_SWITCHES, Platform
 from homeassistant.core import HomeAssistant
@@ -163,10 +168,15 @@ class MideaLight(MideaEntity, LightEntity):
         for key, value in kwargs.items():
             if key == ATTR_BRIGHTNESS:
                 self._device.set_attribute(attr=X13Attributes.brightness, value=value)
-            if key == ATTR_COLOR_TEMP:
+            if key == ATTR_COLOR_TEMP and value:
                 self._device.set_attribute(
                     attr=X13Attributes.color_temperature,
                     value=round(1000000 / value),
+                )
+            if key == ATTR_COLOR_TEMP_KELVIN and value:
+                self._device.set_attribute(
+                    attr=X13Attributes.color_temperature,
+                    value=int(value),
                 )
             if key == ATTR_EFFECT:
                 self._device.set_attribute(attr=X13Attributes.effect, value=value)
